@@ -1,91 +1,52 @@
 # TECHHORIZONS_9.7_SDG-9
 IoT-based energy monitoring dashboard for retrofitting factories to perform real-time energy efficiency audits. The system uses low-cost sensors and cloud analytics to track consumption, detect inefficiencies, generate reports, and provide actionable insights through a subscription-based SaaS model for SMEs.
-/*
-  ESP32 DevKit - SMS Alert using CircuitDigest Cloud
-  File: esp32_sms_alert.ino
-*/
+# ESP32 SMS Alert using CircuitDigest Cloud
 
-#include <WiFi.h>               // ESP32 WiFi library
-#include <HTTPClient.h>         // HTTP client
-#include <WiFiClientSecure.h>   // HTTPS support
+This project demonstrates how to send SMS alerts using an ESP32 DevKit through the CircuitDigest Cloud API. The ESP32 connects to Wi-Fi and sends an HTTPS POST request to trigger an SMS alert when a specific condition (such as a power threshold) is met.
 
-// =================== WiFi Credentials ===================
-const char* ssid = "CIH_ZONE4_5G";
-const char* password = "Cih@2026";
+## Features
+- ESP32 Wi-Fi connectivity
+- SMS alerts via CircuitDigest Cloud
+- HTTPS API communication
+- JSON-based payload
+- Suitable for IoT and energy monitoring applications
 
-// =================== API Key ===================
-const char* apiKey = "cd_pra_300126_7mItXf"; 
-// get API key from https://circuitdigest.cloud
+## Hardware Required
+- ESP32 DevKit
+- Wi-Fi network
 
-// =================== SMS Details ===================
-const char* templateID   = "101";
-const char* mobileNumber = "919325049997"; // with country code
-const char* var1 = "power reached";
-const char* var2 = "0.89";
+## Libraries Used
+- WiFi.h
+- HTTPClient.h
+- WiFiClientSecure.h
 
-// =======================================================
+## Configuration
+Update the following parameters in the code:
+- Wi-Fi SSID and Password
+- CircuitDigest API Key
+- SMS Template ID
+- Mobile Number (with country code)
+- Message variables (var1, var2)
 
-void setup() {
-  Serial.begin(115200);
-  delay(1000);
+## How It Works
+1. ESP32 connects to the configured Wi-Fi network
+2. An HTTPS request is created using CircuitDigest Cloud API
+3. JSON payload is sent with message parameters
+4. SMS alert is delivered to the registered mobile number
 
-  WiFi.begin(ssid, password);
-  Serial.print("Connecting to WiFi");
+## Use Cases
+- Energy threshold alerts
+- Industrial monitoring
+- Smart factory notifications
+- IoT-based warning systems
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
+## Security Note
+The project uses `client.setInsecure()` to bypass SSL verification. This is recommended only for testing purposes, not for production environments.
 
-  Serial.println("\nWiFi Connected!");
-  Serial.print("IP Address: ");
-  Serial.println(WiFi.localIP());
+## API Reference
+CircuitDigest Cloud  
+https://circuitdigest.cloud
 
-  // Send SMS once
-  sendSMS();
-}
-
-void sendSMS() {
-  if (WiFi.status() == WL_CONNECTED) {
-
-    WiFiClientSecure client;
-    client.setInsecure();   // Skip SSL certificate check (OK for testing)
-
-    HTTPClient http;
-
-    // API URL
-    String apiUrl = "https://www.circuitdigest.cloud/send_sms?ID=" + String(templateID);
-
-    // Begin HTTPS request
-    http.begin(client, apiUrl);
-    http.addHeader("Authorization", apiKey);
-    http.addHeader("Content-Type", "application/json");
-
-    // JSON Payload
-    String payload = "{";
-    payload += "\"mobiles\":\"" + String(mobileNumber) + "\",";
-    payload += "\"var1\":\"" + String(var1) + "\",";
-    payload += "\"var2\":\"" + String(var2) + "\"";
-    payload += "}";
-
-    // POST request
-    int httpResponseCode = http.POST(payload);
-
-    if (httpResponseCode == 200) {
-      Serial.println("✅ SMS Sent Successfully!");
-      Serial.println(http.getString());
-    } else {
-      Serial.print("❌ SMS Failed, Error Code: ");
-      Serial.println(httpResponseCode);
-      Serial.println(http.getString());
-    }
-
-    http.end();
-  } else {
-    Serial.println("⚠ WiFi Not Connected");
-  }
-}
-
-void loop() {
-  // No repeated task
-}
+## Author
+Geeta Jitendra Chouksey  
+Industrial Internet of Things (IIoT)
